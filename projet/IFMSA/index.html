@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CA et conventions IC</title>
+<meta name="claude:search" content="Outil à deux onglets pour préparer les dossiers d'étudiants en stage. L'onglet CA assemble identité, photo, passeport, certificat de scolarité et acceptance card en un document A4 Word ou PDF ; l'onglet Convention remplit un modèle Word à balises {{...}} depuis un formulaire, avec aperçu et export Word ou PDF. Dépôt de fichiers, pré-remplissage depuis les PDF, aperçu des pages. Générateur de documents, publipostage, mail merge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#121211,#f1f1ec);--mut:light-dark(#5b5b55,#a9a9a1);--plane:light-dark(#d8d8d4,#2b2b29);--card:light-dark(#f3f3f0,#232321);--line:light-dark(#c4c4bf,#41413d);--acc:#ffe600;--bad:light-dark(#a3191b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+h1{font-size:19px;font-weight:600;margin:0}
+nav{display:flex;gap:4px;background:var(--plane);padding:4px;border-radius:10px}
+nav a{display:flex;align-items:center;min-height:40px;padding:6px 16px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a[aria-current]{background:var(--bg);box-shadow:0 1px 2px #0003}
+.note{margin:0 0 0 auto;font-size:14px;color:var(--mut)}
+.view{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);min-height:calc(100vh - 66px)}
+.view[hidden]{display:none}
+.side{padding:22px clamp(16px,2.5vw,28px) 48px;border-right:1px solid var(--line)}
+.stage{background:var(--plane);padding:18px clamp(16px,3vw,40px) 48px}
+@media(max-width:900px){.view{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}}
+h2{font-size:34px;line-height:1.05;font-weight:600;margin:0 0 6px;letter-spacing:-.02em}
+.lead{margin:0 0 16px;color:var(--mut)}
+h3{font-size:14px;font-weight:600;margin:24px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{background:transparent}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar.top{margin-bottom:16px}
+.pdfnote{margin:-6px 0 14px;max-width:70ch}
+.drop{display:grid;gap:2px;place-items:center;text-align:center;padding:14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;color:var(--mut);font-size:14px}
+.drop strong{color:var(--ink);font-size:16px;font-weight:600}
+.drop.over,.slot.over{border-color:var(--ink);background:var(--card)}
+.drop.big{padding:22px 16px}
+.drop.tall{min-height:50vh;background:var(--bg)}
+.slot{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-top:10px;background:var(--card)}
+.slot-h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.slot-h small{font-weight:400;color:var(--mut);margin-right:auto}
+.slot-h button{min-height:36px;padding:4px 12px;font-size:14px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th{padding:0;border-radius:6px;overflow:hidden;background:#fff;min-height:0;line-height:0}
+.th img{width:78px;height:98px;object-fit:contain;display:block}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:24px 20px;align-items:start}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.page{position:relative;aspect-ratio:210/297;background:#fff;color:#111;box-shadow:0 1px 3px #0002,0 10px 28px #0002;container-type:inline-size;overflow:hidden}
+.page>*{position:absolute;margin:0}
+.page .t{display:flex;justify-content:center;font:2.02cqw/1.25 Calibri,Carlito,Arial,sans-serif;white-space:nowrap}
+.page .t.ph span{background:var(--acc)}
+.page .box{display:grid;place-items:center;border:1.5px dashed #a3a39c;color:#77776f;font:3.1cqw/1.3 "Hanken Grotesk",sans-serif;text-align:center;padding:4px}
+.combo{display:flex;gap:8px}.combo select{flex:1}
+.f.unused{opacity:.5}
+.f.unused label::after{content:" · absent du modèle";font-weight:400;color:var(--mut)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
+.check{display:flex;gap:10px;align-items:center;margin-top:18px}
+.shared{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.shared span{flex:1 1 180px}
+.tpl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-bottom:10px}
+.tpl b{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.chip.miss{background:var(--acc);color:#121211;border-color:#c9b500}
+.docview,.off{font-family:Calibri,Carlito,Arial,sans-serif;color:#000;line-height:normal}
+.docview .docx-wrapper{background:transparent!important;padding:0!important}
+.docview section.docx{box-shadow:0 1px 3px #0002,0 10px 28px #0002!important;margin-bottom:24px!important}
+.off{position:absolute;left:-30000px;top:0;width:1000px;background:#fff}
+dl.tags{font-size:14px;margin:8px 0 0}
+dl.tags dt{font-weight:600;margin-top:8px;overflow-wrap:anywhere}
+dl.tags dd{margin:0;color:var(--mut);overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(560px,92vw);font-size:15px;transition:transform .2s;z-index:20}
+#toast.show{transform:translate(-50%,0)}
+#toast.bad{background:var(--bad);color:#fff}
+dialog{border:0;border-radius:14px;padding:18px;width:min(980px,96vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000b}
+.edwrap{position:relative;display:inline-block;line-height:0;touch-action:none;cursor:crosshair;overflow:hidden;user-select:none}
+#edCv{max-width:100%;max-height:58vh;background:#fff}
+#edSel{position:absolute;border:2px solid var(--acc);box-shadow:0 0 0 9999px #0008;pointer-events:none}
+.edstage{text-align:center;background:var(--plane);border-radius:10px;padding:10px;margin:10px 0}
+.edsel{display:flex;gap:8px;align-items:center}.edsel label{margin:0}.edsel select{width:auto}
+.end{justify-content:flex-end;margin-top:12px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CA et conventions IC</h1>
+  <nav aria-label="Outils"><a href="#ca" id="tabCa">Dossier CA</a><a href="#ic" id="tabIc">Convention IC</a></nav>
+  <p class="note">Les fichiers restent dans ce navigateur : rien n'est envoyé en ligne.</p>
+  <claude-people></claude-people><claude-share></claude-share>
+</header>
+<main>
+<section id="view-ca" class="view" aria-labelledby="tabCa">
+  <div class="side">
+    <h2>Dossier CA</h2>
+    <p class="lead">Nom et service, photo, passeport, certificat de scolarité puis CA IFMSA, mis en page sur A4.</p>
+    <div class="drop big" id="caDrop" tabindex="0" role="button">
+      <strong>Déposez tous les fichiers de l'étudiant·e</strong>
+      <span>ou cliquez pour les choisir. Ils sont rangés d'après leur nom (photo, passport, proof-of-enrollment, acceptance_card…).</span>
+    </div>
+    <input type="file" id="caFiles" multiple accept=".pdf,image/*" hidden>
+    <input type="file" id="caSlotFile" multiple accept=".pdf,image/*" hidden>
+    <h3>Identité</h3>
+    <div class="row">
+      <div><label for="ca_first">Prénom</label><input id="ca_first" autocomplete="off"></div>
+      <div><label for="ca_last">Nom</label><input id="ca_last" autocomplete="off"></div>
+    </div>
+    <label for="ca_order">Présentation du nom</label>
+    <select id="ca_order"><option value="NP">NOM Prénom</option><option value="PN">Prénom NOM</option><option value="raw">Prénom Nom (tel quel)</option></select>
+    <label for="ca_service">Service demandé</label>
+    <input id="ca_service" list="srvList" autocomplete="off" placeholder="ex. Chirurgie Orthopédique">
+    <datalist id="srvList"></datalist>
+    <h3>Pièces</h3>
+    <p class="hint">Cliquez sur une vignette pour la pivoter, la rogner, la déplacer ou la supprimer.</p>
+    <div id="caSlots"></div>
+  </div>
+  <div class="stage">
+    <div class="bar top">
+      <button class="primary" id="caWord">Télécharger Word</button>
+      <button id="caPdf">Télécharger PDF</button>
+      <button id="caReset" class="ghost">Nouveau dossier</button>
+      <span id="caMsg" class="hint" role="status"></span>
+    </div>
+    <div id="caPages" class="pages"></div>
+  </div>
+</section>
+
+<section id="view-ic" class="view" aria-labelledby="tabIc" hidden>
+  <div class="side">
+    <h2>Convention IC</h2>
+    <p class="lead">Remplit les balises {{…}} du modèle Word, avec aperçu immédiat.</p>
+    <div class="drop" id="icDrop" tabindex="0" role="button"><strong>Pré-remplir depuis les PDF IFMSA</strong><span>Déposez l'application form et/ou l'acceptance card.</span></div>
+    <input type="file" id="icPdfs" multiple accept=".pdf" hidden>
+    <div id="icShared" class="shared" hidden></div>
+
+    <h3>Étudiant·e</h3>
+    <div class="f" data-k="Nom_Etudiant"><label for="ic_name">Nom complet</label><input id="ic_name" placeholder="Prénom Nom" autocomplete="off"></div>
+    <div class="row">
+      <div class="f" data-k="Pronom_Sujet,Pronom_Sujet_Maj,Pronom_Possessif,Pronom_Possessif_Maj,Pronom_Objet"><label for="ic_sexe">Accords anglais</label><select id="ic_sexe"><option value="">—</option><option value="F">She / her</option><option value="M">He / his</option></select></div>
+      <div class="f" data-k="Date_Naissance"><label for="ic_dob">Date de naissance</label><input type="date" id="ic_dob"></div>
+    </div>
+    <div class="f" data-k="Adresse"><label for="ic_addr">Adresse</label><input id="ic_addr" autocomplete="off"></div>
+    <div class="row">
+      <div class="f" data-k="Telephone"><label for="ic_phone">Téléphone</label><input id="ic_phone" type="tel" autocomplete="off"></div>
+      <div class="f" data-k="Email"><label for="ic_email">E-mail</label><input id="ic_email" type="email" autocomplete="off"></div>
+    </div>
+
+    <h3>Université d'origine</h3>
+    <div class="f" data-k="Universite_Origine"><label for="ic_univ">Université / faculté</label><input id="ic_univ" autocomplete="off"></div>
+    <div class="f" data-k="Representant_Universite"><label for="ic_rep">Représentée par (doyen·ne)</label><input id="ic_rep" placeholder="ex. Pr. Wu Yih-Jer" autocomplete="off"></div>
+
+    <h3>Stage</h3>
+    <label for="ic_preset">Service type</label>
+    <div class="combo"><select id="ic_preset"></select><button type="button" id="ic_savePreset">Mémoriser</button></div>
+    <div class="hint">Remplit les services et le ou la chef·fe. « Mémoriser » ajoute le service saisi à la liste.</div>
+    <div class="row">
+      <div class="f" data-k="Service_Anglais"><label for="ic_srvEn">Service (anglais)</label><input id="ic_srvEn" autocomplete="off"></div>
+      <div class="f" data-k="Service_Francais"><label for="ic_srvFr">Service (français)</label><input id="ic_srvFr" autocomplete="off"><div class="hint" id="ic_srvFrOut"></div></div>
+    </div>
+    <div class="row">
+      <div class="f" data-k="Nom_Chef_Service"><label for="ic_chef">Chef·fe (sans « Pr »)</label><input id="ic_chef" autocomplete="off"></div>
+      <div class="f" data-k="Titre_Chef_Service"><label for="ic_chefSexe">Titre</label><select id="ic_chefSexe"><option value="M">Monsieur le chef</option><option value="F">Madame la cheffe</option></select></div>
+    </div>
+    <div class="row">
+      <div class="f" data-k="Date_Debut"><label for="ic_start">Début</label><input type="date" id="ic_start"></div>
+      <div class="f" data-k="Date_Fin"><label for="ic_end">Fin</label><input type="date" id="ic_end"></div>
+    </div>
+    <div class="f" data-k="Nb_Semaines"><label for="ic_weeks">Nombre de semaines</label><input type="number" id="ic_weeks" min="1" max="52" inputmode="numeric"><div class="hint">Vide = calculé depuis les dates.</div></div>
+
+    <h3>Signature</h3>
+    <div class="row">
+      <div class="f" data-k="Date_Signature"><label for="ic_sign">Date « Made in Nancy »</label><input type="date" id="ic_sign"></div>
+      <div><label for="ic_fmt">Format des dates</label><select id="ic_fmt"><option value="us">MM/JJ/AAAA</option><option value="fr">JJ/MM/AAAA</option></select></div>
+    </div>
+    <details>
+      <summary>Signataires fixes</summary>
+      <div class="f" data-k="Nom_Doyen"><label for="ic_doyen">Doyen de la faculté</label><input id="ic_doyen" autocomplete="off"></div>
+      <div class="f" data-k="Nom_President_UL"><label for="ic_pres">Présidence de l'université</label><input id="ic_pres" autocomplete="off"></div>
+      <div class="f" data-k="Nom_Directeur_CHRU"><label for="ic_dir">Direction du CHRU</label><input id="ic_dir" autocomplete="off"></div>
+      <p class="hint">Gardés en mémoire dans ce navigateur. Les noms et signatures des LEO s'écrivent directement dans le modèle Word.</p>
+    </details>
+    <div id="icExtraBox" hidden><h3>Autres balises du modèle</h3><div id="icExtra"></div></div>
+    <label class="check"><input type="checkbox" id="ic_hl" checked> Retirer le surlignage jaune des balises remplies</label>
+    <details><summary>Balises reconnues</summary><p class="hint">Écrivez-les dans le modèle Word entre doubles accolades. Majuscules et tirets bas sont libres. Toute autre balise obtient son propre champ.</p><dl class="tags" id="icHelp"></dl></details>
+  </div>
+  <div class="stage">
+    <div class="bar top">
+      <button class="primary" id="icWord" disabled>Télécharger Word</button>
+      <button id="icPdf" disabled>Télécharger PDF</button>
+      <button id="icNew" class="ghost">Nouvel étudiant</button>
+      <span id="icMsg" class="hint" role="status"></span>
+    </div>
+    <p class="hint pdfnote">Le PDF est créé depuis l'aperçu : quelques espacements peuvent différer. Pour un PDF identique à Word, ouvrez le .docx puis « Enregistrer sous » PDF. Les signatures doivent être des images dans le modèle.</p>
+    <div class="tpl" id="icTpl"></div>
+    <div class="chips" id="icChips"></div>
+    <div id="icEmpty" class="drop big tall" tabindex="0" role="button"><strong>Déposez le modèle Word à balises (.docx)</strong><span>ou cliquez pour le choisir. Il est gardé pour les prochaines fois.</span></div>
+    <input type="file" id="icTplFile" accept=".docx" hidden>
+    <div id="icDoc" class="docview"></div>
+  </div>
+</section>
+</main>
+
+<dialog id="ed" aria-labelledby="edT">
+  <div class="bar"><strong id="edT">Modifier la pièce</strong><span id="edN" class="hint"></span></div>
+  <div class="edstage"><div class="edwrap" id="edWrap"><canvas id="edCv"></canvas><div id="edSel" hidden></div></div></div>
+  <p class="hint">Glissez sur l'image pour garder seulement une zone.</p>
+  <div class="bar">
+    <button type="button" id="edRotL">↺ Pivoter</button>
+    <button type="button" id="edRotR">↻ Pivoter</button>
+    <button type="button" id="edAuto">Rogner les marges</button>
+    <button type="button" id="edFull">Image entière</button>
+  </div>
+  <div class="bar" style="margin-top:8px">
+    <div class="edsel"><label for="edSlot">Pièce</label><select id="edSlot"></select></div>
+    <button type="button" id="edUp">Monter</button>
+    <button type="button" id="edDown">Descendre</button>
+    <button type="button" id="edDel" class="danger">Supprimer</button>
+  </div>
+  <div class="bar end"><button type="button" id="edCancel">Annuler</button><button type="button" id="edOk" class="primary">Valider</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+/* ---------- outils généraux ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const xesc = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const cleanName = s => String(s).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ifmsa-outil:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('ifmsa-outil:' + k, JSON.stringify(v)); } catch {} }
+};
+let toastT;
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = bad ? 'show bad' : 'show'; clearTimeout(toastT); toastT = setTimeout(() => { t.className = bad ? 'bad' : ''; }, 4500); }
+
+async function saveFile(filename, blob) {
+  window.__ifmsaLast = { filename, blob };
+  if (window.claude && typeof window.claude.use === 'function') {
+    let d = null;
+    try { d = await window.claude.use('downloads'); } catch {}
+    if (!d) { toast("Le téléchargement n'est pas disponible dans cette vue.", true); return false; }
+    try { await d.save({ filename, data: blob }); toast('Enregistré : ' + filename); return true; }
+    catch (e) {
+      const c = e && e.code;
+      toast(c === 'declined' ? 'Téléchargement annulé.' : c === 'rate_limited' ? 'Une demande est déjà ouverte, réessayez dans un instant.' : 'Téléchargement impossible (' + (c || 'erreur') + ').', true);
+      return false;
+    }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+  toast('Téléchargé : ' + filename);
+  return true;
+}
+
+async function busy(btn, label, fn) {
+  if (btn.dataset.busy) return;
+  const old = btn.textContent; btn.dataset.busy = 1; btn.disabled = true; btn.textContent = label;
+  try { await fn(); } catch (e) { console.error(e); toast('Erreur : ' + (e && e.message ? e.message : e), true); }
+  finally { delete btn.dataset.busy; btn.disabled = false; btn.textContent = old; }
+}
+
+function bindDrop(el, onFiles, onClick) {
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('over'); });
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); });
+  if (onClick) { el.addEventListener('click', onClick); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }); }
+}
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => e.preventDefault());
+
+/* ---------- images et PDF ---------- */
+const pdfjs = window.pdfjsLib;
+if (pdfjs) pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const openPdf = bytes => pdfjs.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise;
+
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function scaled(src, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(src.width, src.height));
+  if (s >= 1) return src;
+  const c = mkCanvas(src.width * s, src.height * s), x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const toBlob = (c, type = 'image/jpeg', q = 0.88) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('image')), type, q));
+async function imageToCanvas(file, maxSide) {
+  let src;
+  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image illisible')); i.src = URL.createObjectURL(file); }); }
+  const w = src.width, h = src.height, s = Math.min(1, maxSide / Math.max(w, h));
+  const c = mkCanvas(w * s, h * s), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+async function renderPdfPage(page, targetW) {
+  const v1 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: Math.min(4, targetW / Math.max(v1.width, v1.height * 0.75)) });
+  const c = mkCanvas(vp.width, vp.height), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: x, viewport: vp }).promise;
+  return c;
+}
+function rotated(src, rot) {
+  if (!rot) return src;
+  const r = rot % 180 !== 0, c = mkCanvas(r ? src.height : src.width, r ? src.width : src.height), x = c.getContext('2d');
+  x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(src, -src.width / 2, -src.height / 2);
+  return c;
+}
+function cropped(src, k) {
+  if (!k) return src;
+  const sx = Math.round(k.x * src.width), sy = Math.round(k.y * src.height), sw = Math.max(1, Math.round(k.w * src.width)), sh = Math.max(1, Math.round(k.h * src.height));
+  const c = mkCanvas(sw, sh); c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
+  return c;
+}
+function autoTrim(src) {
+  const s = Math.min(1, 500 / Math.max(src.width, src.height)), w = Math.max(1, Math.round(src.width * s)), h = Math.max(1, Math.round(src.height * s));
+  const c = mkCanvas(w, h), cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(src, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data, rows = new Array(h).fill(0), cols = new Array(w).fill(0);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] < 225) { rows[y]++; cols[x]++; }
+  }
+  const tr = Math.max(2, w * 0.012), tc = Math.max(2, h * 0.012);
+  const t = rows.findIndex(v => v > tr), l = cols.findIndex(v => v > tc);
+  if (t < 0 || l < 0) return null;
+  const b = h - 1 - [...rows].reverse().findIndex(v => v > tr), r = w - 1 - [...cols].reverse().findIndex(v => v > tc);
+  const p = 0.012, x0 = Math.max(0, l / w - p), y0 = Math.max(0, t / h - p);
+  const k = { x: x0, y: y0, w: Math.min(1, (r + 1) / w + p) - x0, h: Math.min(1, (b + 1) / h + p) - y0 };
+  return (k.w * k.h > 0.9 || k.w * k.h < 0.03) ? null : k;
+}
+
+/* ---------- lecture des PDF IFMSA ---------- */
+async function pdfLines(doc, maxPages = 4) {
+  const lines = [];
+  for (let p = 1; p <= Math.min(doc.numPages, maxPages); p++) {
+    const tc = await (await doc.getPage(p)).getTextContent();
+    const items = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width || 0 }));
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    let cur = null;
+    for (const it of items) { if (!cur || Math.abs(cur.y - it.y) > 3) { cur = { y: it.y, items: [] }; lines.push(cur); } cur.items.push(it); }
+  }
+  return lines.map(l => {
+    l.items.sort((a, b) => a.x - b.x);
+    const parts = []; let prev = null;
+    for (const it of l.items) {
+      const gap = prev ? it.x - (prev.x + prev.w) : 99;
+      if (prev && gap < 14) parts[parts.length - 1].s += (gap > 1.5 ? ' ' : '') + it.s; else parts.push({ s: it.s, x: it.x });
+      prev = it;
+    }
+    return parts.map(p => ({ s: p.s.replace(/\s+/g, ' ').trim(), x: p.x })).filter(p => p.s);
+  }).filter(l => l.length);
+}
+const LABELS = { 'first name': 'first', 'last name': 'last', 'gender': 'gender', 'date of birth': 'dob', 'email': 'email', 'email address': 'email', 'phone': 'phone', 'country': 'country', 'city': 'city', 'street & number': 'street', 'postal code': 'postal', 'medical school': 'school', 'exchange start date': 'start', 'exchange end date': 'end', 'accepted start date': 'start', 'accepted end date': 'end', 'accepted in department': 'dept', 'accepted in hospital / university': 'hospital' };
+const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function parseDate(s) {
+  if (!s) return '';
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/); if (m && MON[m[1].toLowerCase()]) return `${m[3]}-${pad(MON[m[1].toLowerCase()])}-${pad(m[2])}`;
+  m = s.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/); if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  return '';
+}
+function parseIfmsa(lines) {
+  const text = lines.map(l => l.map(p => p.s).join(' ')).join('\n');
+  const type = /Accepted in Local Committee/i.test(text) ? 'ca' : /Medical Education Information|Medical school/i.test(text) ? 'af' : null;
+  if (!type) return { type: null };
+  const raw = {}; let last = null, vx = null;
+  for (const l of lines) {
+    const key = LABELS[l[0].s.toLowerCase()];
+    if (key && l.length > 1) { if (!(key in raw)) { raw[key] = l.slice(1).map(p => p.s).join(' '); last = key; vx = l[1].x; } else last = null; continue; }
+    if (last && l.length === 1 && Math.abs(l[0].x - vx) < 10 && ['school', 'street', 'hospital'].includes(last)) { raw[last] += ' ' + l[0].s; continue; }
+    last = null;
+  }
+  const out = { type, first: raw.first || '', last: raw.last || '', dob: parseDate(raw.dob), email: raw.email || '', start: parseDate(raw.start), end: parseDate(raw.end) };
+  if (raw.gender) out.gender = /female|woman|femme/i.test(raw.gender) ? 'F' : /male|man|homme/i.test(raw.gender) ? 'M' : '';
+  if (type === 'ca') { out.dept = raw.dept || ''; }
+  if (type === 'af') {
+    out.phone = raw.phone || ''; out.school = (raw.school || '').replace(/\s*\(\s*/g, ' (').trim();
+    out.address = [raw.street, [raw.postal, raw.city].filter(Boolean).join(' '), raw.country].filter(Boolean).join(', ');
+  }
+  return out;
+}
+const shared = {};
+function mergeShared(info) {
+  for (const [k, v] of Object.entries(info)) if (v && k !== 'type') shared[k] = v;
+  shared.sources = [...new Set([...(shared.sources || []), info.type === 'ca' ? 'acceptance card' : 'application form'])];
+  showShared();
+}
+
+/* ---------- services types (tirés des conventions déjà envoyées) ---------- */
+const BUILTIN = [
+  { fr: 'Neurochirurgie', en: 'Neurosurgery', chef: 'Sophie COLNAT-COULBOIS', chefF: true, re: 'neuro.?surg|neurochir' },
+  { fr: 'Chirurgie Orthopédique', en: 'Orthopedic Surgery', chef: 'Laurent GALOIS', chefF: false, re: 'orthop' },
+  { fr: 'Chirurgie Pédiatrique', en: 'Paediatric Surgery', chef: 'Jean-Louis LEMELLE', chefF: false, re: 'p(a)?ediatric.{0,4}surg|surg.{0,4}p(a)?ediatric' },
+  { fr: 'Chirurgie Maxillo-faciale et Plastique', en: 'Maxillofacial and Plastic Surgery', chef: 'Étienne SIMON', chefF: false, re: 'maxillo' },
+  { fr: 'Chirurgie Cardiaque', en: 'Cardiac Surgery', chef: 'Juan-Pablo MAUREIRA', chefF: false, re: 'cardi(ac|o).{0,12}surg|surg.{0,12}cardi' },
+  { fr: 'Chirurgie Digestive', en: 'Gastrointestinal Surgery', chef: 'Ahmet AYAV', chefF: false, re: 'gastro.{0,12}surg|surg.{0,12}(gastro|digest|abdominal|visceral)|digestive' },
+  { fr: 'Radiologie', en: 'Radiology', chef: 'Valérie LAURENT', chefF: true, re: 'radiolog' },
+  { fr: 'Radiologie', en: 'Radiology', chef: 'Pedro Augusto GONDIM TEIXEIRA', chefF: false }
+];
+const presets = () => [...BUILTIN, ...store.get('presets', []).map(p => ({ ...p, custom: true }))];
+function matchPreset(dept) { if (!dept) return -1; return presets().findIndex(p => p.re && new RegExp(p.re, 'i').test(dept)); }
+function presetOptions() {
+  const list = presets();
+  $('#ic_preset').innerHTML = '<option value="">— Choisir —</option>' + list.map((p, i) => `<option value="${i}">${esc(p.fr)} · Pr ${esc(p.chef)}${p.custom ? ' (ajouté)' : ''}</option>`).join('');
+  $('#srvList').innerHTML = [...new Set(list.map(p => p.fr))].map(s => `<option value="${esc(s)}"></option>`).join('');
+}
+
+/* =====================================================================
+   ONGLET CA
+   ===================================================================== */
+const SLOTS = [
+  { id: 'photo', label: "Photo d'identité", empty: 'Aucune photo' },
+  { id: 'passport', label: 'Passeport', empty: 'Aucune page' },
+  { id: 'certif', label: 'Certificat de scolarité', empty: 'Aucune page' },
+  { id: 'ca', label: 'CA IFMSA (acceptance card)', empty: 'Aucune page' },
+  { id: 'tri', label: 'À classer (non inclus)', empty: '' }
+];
+const ca = { items: [], seq: 0 };
+const slotItems = id => ca.items.filter(i => i.slot === id);
+function outCanvas(it) {
+  const k = it.rot + '|' + (it.crop ? [it.crop.x, it.crop.y, it.crop.w, it.crop.h].map(v => v.toFixed(4)).join(',') : '');
+  if (it._k !== k) { it._c = cropped(rotated(it.canvas, it.rot), it.crop); it._k = k; it._t = {}; }
+  return it._c;
+}
+function thumb(it, size) { const c = outCanvas(it); if (!it._t[size]) it._t[size] = scaled(c, size).toDataURL('image/jpeg', 0.82); return it._t[size]; }
+
+function guessSlot(name) {
+  const n = name.toLowerCase();
+  if (/acceptance|carte.?d.?acceptation|^ca[\s_.-]/.test(n)) return 'ca';
+  if (/application/.test(n)) return 'af';
+  if (/passport|passeport/.test(n)) return 'passport';
+  if (/photo|picture|portrait/.test(n)) return 'photo';
+  if (/enrol|certif|school|scolar|proof|attestation|student.?(status|letter)|confirmation/.test(n)) return 'certif';
+  return null;
+}
+function pushItem(o) {
+  const it = { id: 'i' + (++ca.seq), rot: 0, crop: null, _t: {}, ...o };
+  if (it.slot === 'photo') slotItems('photo').forEach(p => { p.slot = 'tri'; });
+  if (it.slot === 'photo' || it.slot === 'passport') it.crop = autoTrim(it.canvas);
+  ca.items.push(it);
+}
+async function caAddFiles(files, slot) {
+  if (!pdfjs) { toast('Bibliothèques non chargées : vérifiez la connexion puis rechargez.', true); return; }
+  $('#caMsg').textContent = 'Lecture des fichiers…';
+  let info = null;
+  for (const f of files) {
+    try {
+      if (/\.(heic|heif)$/i.test(f.name) || /hei[cf]/i.test(f.type)) { toast(`${f.name} : format HEIC non lu par le navigateur, convertissez-le en JPG.`, true); continue; }
+      const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+      let target = slot || guessSlot(f.name);
+      if (isPdf) {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const doc = await openPdf(bytes);
+        if (!slot && (!target || target === 'ca' || target === 'af')) {
+          const got = parseIfmsa(await pdfLines(doc));
+          if (got.type) { mergeShared(got); target = got.type; if (got.type === 'ca') info = got; }
+        }
+        if (target === 'af') { toast("Application form lue : ses infos servent à l'onglet Convention IC."); continue; }
+        target = target || 'tri';
+        for (let i = 1; i <= doc.numPages; i++) {
+          const c = await renderPdfPage(await doc.getPage(i), target === 'photo' ? 1100 : 1700);
+          pushItem({ slot: target, name: f.name + (doc.numPages > 1 ? ` · p. ${i}` : ''), canvas: c, pdf: { bytes, index: i - 1 } });
+        }
+      } else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name)) {
+        if (target === 'af') target = 'tri';
+        pushItem({ slot: target || 'tri', name: f.name, canvas: await imageToCanvas(f, target === 'photo' ? 1400 : 2400), pdf: null });
+      } else toast(`${f.name} : format non pris en charge.`, true);
+    } catch (e) { console.error(e); toast(`${f.name} : lecture impossible.`, true); }
+  }
+  if (info) caPrefill(info);
+  $('#caMsg').textContent = slotItems('tri').length ? 'Des pièces sont « à classer » : cliquez dessus pour choisir leur place.' : '';
+  caRender();
+}
+function caPrefill(s) {
+  const set = (id, v) => { const el = $('#' + id); if (v && !el.value.trim()) el.value = v; };
+  set('ca_first', s.first); set('ca_last', s.last);
+  const i = matchPreset(s.dept);
+  set('ca_service', i >= 0 ? presets()[i].fr : s.dept);
+}
+function caNameLine() {
+  const f = $('#ca_first').value.trim(), l = $('#ca_last').value.trim(), o = $('#ca_order').value;
+  if (o === 'NP') return [l.toLocaleUpperCase('fr'), f].filter(Boolean).join(' ');
+  if (o === 'PN') return [f, l.toLocaleUpperCase('fr')].filter(Boolean).join(' ');
+  return [f, l].filter(Boolean).join(' ');
+}
+
+/* mise en page commune (aperçu, Word, PDF), en cm sur A4 */
+const PG = { w: 21, h: 29.7, m: 2.5 };
+function fit(c, mw, mh) { const ar = c.width / c.height; let w = mw, h = w / ar; if (h > mh) { h = mh; w = h * ar; } return { w, h }; }
+function caLayout() {
+  const M = PG.m, CW = PG.w - 2 * M, CH = PG.h - 2 * M - 0.6, pages = [[]], p1 = pages[0];
+  let y = M;
+  const name = caNameLine(), srv = $('#ca_service').value.trim();
+  p1.push({ k: 'text', text: name || 'NOM Prénom', ph: !name, x: M, y, w: CW, h: 0.78 }); y += 0.78;
+  p1.push({ k: 'text', text: srv || 'Service affecté', ph: !srv, x: M, y, w: CW, h: 0.78 }); y += 1.03;
+  const photo = slotItems('photo')[0];
+  if (photo) { const s = fit(outCanvas(photo), 6.5, 7.2); p1.push({ k: 'img', it: photo, x: (PG.w - s.w) / 2, y, ...s, after: 0.45 }); y += s.h + 0.45; }
+  else { p1.push({ k: 'box', label: 'Photo', x: (PG.w - 5.4) / 2, y, w: 5.4, h: 7.2 }); y += 7.65; }
+  const pass = slotItems('passport'), avail = PG.h - M - y - 0.7;
+  if (pass.length) {
+    const each = (avail - 0.3 * (pass.length - 1)) / pass.length;
+    for (const it of pass) { const s = fit(outCanvas(it), CW, each); p1.push({ k: 'img', it, x: (PG.w - s.w) / 2, y, ...s, after: 0.3 }); y += s.h + 0.3; }
+  } else p1.push({ k: 'box', label: 'Passeport', x: M, y, w: CW, h: Math.min(avail, 10.5) });
+  const full = (slot, label, n) => {
+    const its = slotItems(slot);
+    if (!its.length) { for (let i = 0; i < n; i++) pages.push([{ k: 'box', label: n > 1 ? `${label} · page ${i + 1}` : label, x: M, y: M, w: CW, h: CH }]); return; }
+    for (const it of its) { const s = fit(outCanvas(it), CW, CH); pages.push([{ k: 'img', it, x: (PG.w - s.w) / 2, y: M, ...s }]); }
+  };
+  full('certif', 'Certificat de scolarité', 1);
+  full('ca', 'CA IFMSA', 3);
+  return pages;
+}
+
+function caRender() {
+  $('#caSlots').innerHTML = SLOTS.filter(s => s.id !== 'tri' || slotItems('tri').length).map(s => {
+    const its = slotItems(s.id);
+    return `<div class="slot" data-slot="${s.id}"><div class="slot-h"><span>${esc(s.label)}</span><small>${its.length ? its.length + (its.length > 1 ? ' pages' : ' page') : ''}</small>${s.id === 'tri' ? '' : `<button type="button" data-add="${s.id}">Ajouter</button>`}</div><div class="thumbs">${its.map(it => `<button type="button" class="th" data-ed="${it.id}" title="${esc(it.name)}"><img alt="${esc(it.name)}" src="${thumb(it, 220)}"></button>`).join('') || `<span class="hint">${esc(s.empty)}, déposez un fichier ici.</span>`}</div></div>`;
+  }).join('');
+  const pages = caLayout(), pct = (v, t) => (v / t * 100).toFixed(3) + '%';
+  const what = ['Nom, service, photo, passeport', 'Certificat de scolarité'];
+  $('#caPages').innerHTML = pages.map((els, i) => `<figure><div class="page">${els.map(e => {
+    const st = `left:${pct(e.x, PG.w)};top:${pct(e.y, PG.h)};width:${pct(e.w, PG.w)};height:${pct(e.h, PG.h)}`;
+    if (e.k === 'text') return `<div class="t${e.ph ? ' ph' : ''}" style="${st}"><span>${esc(e.text)}</span></div>`;
+    if (e.k === 'box') return `<div class="box" style="${st}">${esc(e.label)}</div>`;
+    return `<img alt="" style="${st}" src="${thumb(e.it, 900)}">`;
+  }).join('')}</div><figcaption>Page ${i + 1} · ${esc(what[i] || 'CA IFMSA')}</figcaption></figure>`).join('');
+}
+
+/* Word */
+const NS = { w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', wp: 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing', a: 'http://schemas.openxmlformats.org/drawingml/2006/main', pic: 'http://schemas.openxmlformats.org/drawingml/2006/picture' };
+async function caDocx() {
+  const files = [], rels = [], body = [];
+  const emu = cm => Math.round(cm * 360000), tw = cm => Math.round(cm * 567);
+  let n = 0;
+  const img = async (it, w, h) => {
+    n++;
+    files.push([`word/media/image${n}.jpg`, await toBlob(scaled(outCanvas(it), 2200), 'image/jpeg', 0.88)]);
+    rels.push(`<Relationship Id="rIdImg${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${n}.jpg"/>`);
+    return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${emu(w)}" cy="${emu(h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${n}" name="Image ${n}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="${NS.pic}"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  };
+  const para = (inner, after, opt = {}) => `<w:p><w:pPr>${opt.br ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="0" w:after="${after}" w:line="${opt.text ? 278 : 240}" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>${inner}</w:p>`;
+  const pages = caLayout();
+  for (const [pi, els] of pages.entries()) {
+    let first = true;
+    for (const e of els) {
+      if (e.k === 'text') { body.push(para(e.ph ? '' : `<w:r><w:t xml:space="preserve">${xesc(e.text)}</w:t></w:r>`, e === els[1] ? 302 : 160, { text: true })); continue; }
+      if (e.k !== 'img') continue;
+      body.push(para(await img(e.it, e.w, e.h), tw(e.after || 0), { br: pi > 0 && first }));
+      first = false;
+    }
+  }
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<w:document xmlns:w="${NS.w}" xmlns:r="${NS.r}" xmlns:wp="${NS.wp}" xmlns:a="${NS.a}" xmlns:pic="${NS.pic}"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/><w:cols w:space="708"/><w:docGrid w:linePitch="360"/></w:sectPr></w:body></w:document>`;
+  const z = new JSZip(), o = { createFolders: false };
+  z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>`, o);
+  z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`, o);
+  z.file('word/document.xml', doc, o);
+  z.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>${rels.join('')}</Relationships>`, o);
+  z.file('word/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<w:styles xmlns:w="${NS.w}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="fr-FR" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="278" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`, o);
+  z.file('word/settings.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<w:settings xmlns:w="${NS.w}"><w:defaultTabStop w:val="708"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`, o);
+  for (const [p, b] of files) z.file(p, b, o);
+  return z.generateAsync({ type: 'blob', mimeType: DOCX_MIME, compression: 'DEFLATE', compressionOptions: { level: 6 } });
+}
+
+/* PDF : pages PDF d'origine gardées en vectoriel quand elles ne sont ni pivotées ni rognées */
+async function caPdfBlob() {
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const out = await PDFDocument.create(), font = await out.embedFont(StandardFonts.Helvetica);
+  const PW = 595.28, PH = 841.89, pt = cm => cm * 72 / 2.54, cache = new Map();
+  for (const [pi, els] of caLayout().entries()) {
+    const real = els.filter(e => e.k === 'img' || (e.k === 'text' && !e.ph));
+    if (!real.length) continue;
+    if (pi > 0 && !els.some(e => e.k === 'img')) continue;
+    const page = out.addPage([PW, PH]);
+    for (const e of real) {
+      if (e.k === 'text') {
+        const size = 12, base = PH - pt(e.y) - 13;
+        try { const w = font.widthOfTextAtSize(e.text, size); page.drawText(e.text, { x: (PW - w) / 2, y: base, size, font, color: rgb(0, 0, 0) }); }
+        catch {
+          const c = mkCanvas(2400, 80), x = c.getContext('2d'); x.font = '48px Calibri, Arial, sans-serif'; x.textBaseline = 'middle';
+          const tw2 = Math.min(2400, x.measureText(e.text).width + 8), c2 = mkCanvas(tw2, 80), x2 = c2.getContext('2d');
+          x2.font = x.font; x2.textBaseline = 'middle'; x2.fillStyle = '#000'; x2.fillText(e.text, 4, 42);
+          const im = await out.embedPng(new Uint8Array(await (await toBlob(c2, 'image/png')).arrayBuffer()));
+          const h = 16, w = h * c2.width / c2.height; page.drawImage(im, { x: (PW - w) / 2, y: base - 4, width: w, height: h });
+        }
+        continue;
+      }
+      const it = e.it, box = { x: pt(e.x), y: PH - pt(e.y + e.h), width: pt(e.w), height: pt(e.h) };
+      let done = false;
+      if (it.pdf && !it.rot && !it.crop && (it.slot === 'certif' || it.slot === 'ca')) {
+        try {
+          if (!cache.has(it.pdf.bytes)) { let src = null; try { const d = await PDFDocument.load(it.pdf.bytes); src = d.isEncrypted ? null : d; } catch {} cache.set(it.pdf.bytes, src); }
+          const src = cache.get(it.pdf.bytes), sp = src && src.getPage(it.pdf.index);
+          if (sp && !(sp.getRotation().angle % 360)) {
+            const emb = await out.embedPage(sp), s = Math.min(box.width / emb.width, box.height / emb.height), w = emb.width * s, h = emb.height * s;
+            page.drawPage(emb, { x: box.x + (box.width - w) / 2, y: box.y + box.height - h, width: w, height: h });
+            done = true;
+          }
+        } catch (err) { console.warn(err); }
+      }
+      if (!done) { const im = await out.embedJpg(new Uint8Array(await (await toBlob(scaled(outCanvas(it), 2200), 'image/jpeg', 0.9)).arrayBuffer())); page.drawImage(im, box); }
+    }
+  }
+  out.setTitle('CA ' + caFileBase());
+  return new Blob([await out.save()], { type: 'application/pdf' });
+}
+const caFileBase = () => cleanName([$('#ca_first').value, $('#ca_last').value].join(' ')) || 'étudiant';
+function caReady() {
+  if (!$('#ca_first').value.trim() && !$('#ca_last').value.trim()) { toast("Indiquez d'abord le prénom ou le nom.", true); $('#ca_first').focus(); return false; }
+  if (!ca.items.some(i => i.slot !== 'tri')) { toast('Ajoutez au moins une pièce.', true); return false; }
+  return true;
+}
+
+/* éditeur de pièce */
+const ed = { it: null, rot: 0, crop: null, base: null, drag: null };
+$('#edSlot').innerHTML = SLOTS.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+function edOpen(id) {
+  const it = ca.items.find(i => i.id === id); if (!it) return;
+  Object.assign(ed, { it, rot: it.rot, crop: it.crop ? { ...it.crop } : null });
+  $('#edN').textContent = it.name; $('#edSlot').value = it.slot;
+  $('#ed').showModal(); edDraw();
+}
+function edDraw() {
+  ed.base = rotated(ed.it.canvas, ed.rot);
+  const s = scaled(ed.base, 1000), cv = $('#edCv');
+  cv.width = s.width; cv.height = s.height; cv.getContext('2d').drawImage(s, 0, 0);
+  edSel();
+}
+function edSel() { const el = $('#edSel'), k = ed.crop; el.hidden = !k; if (k) Object.assign(el.style, { left: k.x * 100 + '%', top: k.y * 100 + '%', width: k.w * 100 + '%', height: k.h * 100 + '%' }); }
+const edPos = e => { const r = $('#edCv').getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+$('#edWrap').addEventListener('pointerdown', e => { ed.drag = edPos(e); $('#edWrap').setPointerCapture(e.pointerId); });
+$('#edWrap').addEventListener('pointermove', e => { if (!ed.drag) return; const [x, y] = edPos(e), [x0, y0] = ed.drag; ed.crop = { x: Math.min(x, x0), y: Math.min(y, y0), w: Math.abs(x - x0), h: Math.abs(y - y0) }; edSel(); });
+$('#edWrap').addEventListener('pointerup', () => { if (ed.crop && (ed.crop.w < 0.03 || ed.crop.h < 0.03)) ed.crop = null; ed.drag = null; edSel(); });
+$('#edRotL').onclick = () => { ed.rot = (ed.rot + 270) % 360; ed.crop = null; edDraw(); };
+$('#edRotR').onclick = () => { ed.rot = (ed.rot + 90) % 360; ed.crop = null; edDraw(); };
+$('#edAuto').onclick = () => { const k = autoTrim(ed.base); if (k) { ed.crop = k; edSel(); } else toast('Pas de marge blanche à retirer.'); };
+$('#edFull').onclick = () => { ed.crop = null; edSel(); };
+$('#edCancel').onclick = () => $('#ed').close();
+$('#edDel').onclick = () => { ca.items = ca.items.filter(i => i !== ed.it); $('#ed').close(); caRender(); };
+const edMove = d => {
+  const same = slotItems(ed.it.slot), j = same.indexOf(ed.it) + d; if (j < 0 || j >= same.length) return;
+  const a = ca.items.indexOf(ed.it), b = ca.items.indexOf(same[j]); [ca.items[a], ca.items[b]] = [ca.items[b], ca.items[a]]; caRender();
+};
+$('#edUp').onclick = () => edMove(-1);
+$('#edDown').onclick = () => edMove(1);
+$('#edOk').onclick = () => {
+  const it = ed.it, slot = $('#edSlot').value;
+  if (slot === 'photo' && it.slot !== 'photo') slotItems('photo').forEach(p => { p.slot = 'tri'; });
+  Object.assign(it, { rot: ed.rot, crop: ed.crop, slot });
+  $('#ed').close(); caRender();
+  $('#caMsg').textContent = slotItems('tri').length ? 'Des pièces sont encore « à classer ».' : '';
+};
+
+/* événements CA */
+let pendingSlot = null;
+bindDrop($('#caDrop'), f => caAddFiles(f), () => $('#caFiles').click());
+$('#caFiles').onchange = e => { caAddFiles([...e.target.files]); e.target.value = ''; };
+$('#caSlotFile').onchange = e => { caAddFiles([...e.target.files], pendingSlot); e.target.value = ''; };
+$('#caSlots').addEventListener('click', e => {
+  const add = e.target.closest('[data-add]'), th = e.target.closest('[data-ed]');
+  if (add) { pendingSlot = add.dataset.add; $('#caSlotFile').click(); }
+  if (th) edOpen(th.dataset.ed);
+});
+$('#caSlots').addEventListener('dragover', e => { const s = e.target.closest('.slot'); e.preventDefault(); $$('.slot.over').forEach(x => x !== s && x.classList.remove('over')); if (s) s.classList.add('over'); });
+$('#caSlots').addEventListener('dragleave', e => { const s = e.target.closest('.slot'); if (s && !s.contains(e.relatedTarget)) s.classList.remove('over'); });
+$('#caSlots').addEventListener('drop', e => { e.preventDefault(); const s = e.target.closest('.slot'); $$('.slot.over').forEach(x => x.classList.remove('over')); if (s && e.dataTransfer.files.length) caAddFiles([...e.dataTransfer.files], s.dataset.slot === 'tri' ? null : s.dataset.slot); });
+let caT;
+['ca_first', 'ca_last', 'ca_order', 'ca_service'].forEach(id => $('#' + id).addEventListener('input', () => { clearTimeout(caT); caT = setTimeout(caRender, 150); }));
+$('#caWord').onclick = () => caReady() && busy($('#caWord'), 'Préparation…', async () => saveFile(`CA ${caFileBase()}.docx`, await caDocx()));
+$('#caPdf').onclick = () => caReady() && busy($('#caPdf'), 'Préparation…', async () => saveFile(`CA ${caFileBase()}.pdf`, await caPdfBlob()));
+$('#caReset').onclick = () => {
+  ca.items = []; ['ca_first', 'ca_last', 'ca_service'].forEach(id => { $('#' + id).value = ''; });
+  for (const k of Object.keys(shared)) delete shared[k];
+  showShared(); $('#caMsg').textContent = ''; caRender(); toast('Dossier vidé.');
+};
+
+/* =====================================================================
+   ONGLET CONVENTION IC
+   ===================================================================== */
+const W = NS.w, PARTS = /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
+const TAG_RE = /\{\{\s*([^{}]+?)\s*\}\}/g;
+const HELP = [
+  ['Nom_Etudiant', "Nom complet de l'étudiant·e", 'NOM_IC, ETUDIANT, STUDENT_NAME'],
+  ['Date_Naissance', 'Date de naissance', 'DDN, DOB'],
+  ['Adresse', 'Adresse', 'ADDRESS'],
+  ['Telephone', 'Téléphone', 'TEL, PHONE'],
+  ['Email', 'E-mail', 'MAIL'],
+  ['Universite_Origine', "Université d'origine", 'UNIV, UNIVERSITE, UNIVERSITY'],
+  ['Representant_Universite', "Doyen·ne ou représentant·e de l'université d'origine", 'DOYEN_NAME_IC, DOYEN_IC, DEAN_IC, REPRESENTANT'],
+  ['Date_Debut', 'Début du stage', 'DEBUT, START_DATE'],
+  ['Date_Fin', 'Fin du stage', 'FIN, END_DATE'],
+  ['Nb_Semaines', 'Nombre de semaines (calculé si vide)', 'SEMAINES, WEEKS'],
+  ['Service_Anglais', 'Service en anglais', 'SERVICE, SERVICE_EN, DEPARTMENT'],
+  ['Service_Francais', '« de Neurochirurgie » : de ou d\' ajouté', 'SERVICE_FR'],
+  ['Nom_Chef_Service', 'Chef·fe de service', 'CHEF, CHEF_SERVICE'],
+  ['Titre_Chef_Service', 'Monsieur le chef / Madame la cheffe de service', 'TITRE_CHEF'],
+  ['Pronom_Sujet_Maj', 'He / She', ''],
+  ['Pronom_Sujet', 'he / she', 'he/she (He/She avec majuscule)'],
+  ['Pronom_Possessif', 'his / her', 'his/her'],
+  ['Pronom_Possessif_Maj', 'His / Her', ''],
+  ['Pronom_Objet', 'him / her', 'him/her'],
+  ['Date_Signature', 'Date de signature', 'DATE, DATE_SIGN'],
+  ['Nom_Doyen', 'Doyen de la faculté (Nancy)', 'DOYEN'],
+  ['Nom_President_UL', "Présidence de l'université", 'PRESIDENT_UL'],
+  ['Nom_Directeur_CHRU', 'Direction du CHRU', 'DIRECTEUR_CHRU']
+];
+const ALIAS = {};
+for (const [k, , a] of HELP) { ALIAS[norm(k)] = k; a.split(',').map(s => s.replace(/\(.*\)/, '').trim()).filter(Boolean).forEach(s => { ALIAS[norm(s)] = k; }); }
+Object.assign(ALIAS, { NOMETUDIANTE: 'Nom_Etudiant', NAMEIC: 'Nom_Etudiant', NOMPRENOMIC: 'Nom_Etudiant', NOMCOMPLET: 'Nom_Etudiant', BIRTHDATE: 'Date_Naissance', DATEOFBIRTH: 'Date_Naissance', NAISSANCE: 'Date_Naissance', COURRIEL: 'Email', UNIVIC: 'Universite_Origine', HOMEUNIVERSITY: 'Universite_Origine', FACULTE: 'Universite_Origine', NOMDOYENIC: 'Representant_Universite', DEAN: 'Representant_Universite', DATESTART: 'Date_Debut', DATEEND: 'Date_Fin', NBWEEKS: 'Nb_Semaines', DUREE: 'Nb_Semaines', SERVICEANG: 'Service_Anglais', NOMCHEF: 'Nom_Chef_Service', HEADOFDEPARTMENT: 'Nom_Chef_Service', HESHE: 'Pronom_Sujet', HISHER: 'Pronom_Possessif', HIMHER: 'Pronom_Objet', DATEDUJOUR: 'Date_Signature', DOYENNANCY: 'Nom_Doyen', PRESIDENT: 'Nom_President_UL', PRESIDENTE: 'Nom_President_UL', DIRECTEUR: 'Nom_Directeur_CHRU' });
+const FIXED = { doyen: 'Stéphane Zuily', pres: 'Hélène BOULANGER', dir: 'Arnaud VANNESTE' };
+const ic = { tpl: null, tags: [], extra: {}, seq: 0, missing: [] };
+const v = id => $('#' + id).value.trim();
+
+function deFr(s) { if (!s) return ''; if (/^(de|du|des)\s|^d['’]/i.test(s)) return s; return /^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(s) ? "d'" + s : 'de ' + s; }
+function weeks(a, b) { if (!a || !b) return ''; const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number); const days = (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5 + 1; return days > 0 ? String(Math.max(1, Math.round(days / 7))) : ''; }
+function icValues() {
+  const us = v('ic_fmt') !== 'fr', fd = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return us ? `${m}/${d}/${y}` : `${d}/${m}/${y}`; };
+  const sx = v('ic_sexe'), F = sx === 'F', p = (f, m) => sx ? (F ? f : m) : '';
+  return {
+    Nom_Etudiant: v('ic_name'), Date_Naissance: fd(v('ic_dob')), Adresse: v('ic_addr').replace(/\s*\n\s*/g, ', '), Telephone: v('ic_phone'), Email: v('ic_email'),
+    Universite_Origine: v('ic_univ'), Representant_Universite: v('ic_rep'),
+    Date_Debut: fd(v('ic_start')), Date_Fin: fd(v('ic_end')), Nb_Semaines: v('ic_weeks') || weeks(v('ic_start'), v('ic_end')),
+    Service_Anglais: v('ic_srvEn'), Service_Francais: deFr(v('ic_srvFr')), Nom_Chef_Service: v('ic_chef'),
+    Titre_Chef_Service: v('ic_chefSexe') === 'F' ? 'Madame la cheffe de service' : 'Monsieur le chef de service',
+    Pronom_Sujet_Maj: p('She', 'He'), Pronom_Sujet: p('she', 'he'), Pronom_Possessif: p('her', 'his'), Pronom_Possessif_Maj: p('Her', 'His'), Pronom_Objet: p('her', 'him'),
+    Date_Signature: fd(v('ic_sign')),
+    Nom_Doyen: v('ic_doyen'), Nom_President_UL: v('ic_pres'), Nom_Directeur_CHRU: v('ic_dir')
+  };
+}
+function resolveTag(tag, vals) {
+  const n = norm(tag), k = ALIAS[n];
+  if (!k) return ic.extra[n] || '';
+  let out = vals[k] || '';
+  if (out && ['HESHE', 'HISHER', 'HIMHER'].includes(n)) out = /^[A-Z]/.test(tag.trim()) ? out[0].toUpperCase() + out.slice(1) : out;
+  return out;
+}
+
+/* moteur de balises : gère les balises coupées en plusieurs morceaux par Word */
+function paraGroups(doc) {
+  const map = new Map();
+  for (const t of doc.getElementsByTagNameNS(W, 't')) {
+    let p = t.parentNode; while (p && !(p.localName === 'p' && p.namespaceURI === W)) p = p.parentNode;
+    if (!p) continue; if (!map.has(p)) map.set(p, []); map.get(p).push(t);
+  }
+  return [...map.values()];
+}
+async function scanTags(zip) {
+  const found = [];
+  for (const name of Object.keys(zip.files)) {
+    if (!PARTS.test(name)) continue;
+    const doc = new DOMParser().parseFromString(await zip.file(name).async('string'), 'application/xml');
+    for (const ts of paraGroups(doc)) for (const m of ts.map(t => t.textContent).join('').matchAll(TAG_RE)) { const t = m[1].trim(); if (!found.includes(t)) found.push(t); }
+  }
+  return found;
+}
+async function fillDocx(bytes, vals, unhighlight) {
+  const zip = await JSZip.loadAsync(bytes), missing = new Set();
+  for (const name of Object.keys(zip.files)) {
+    if (!PARTS.test(name)) continue;
+    const xml = await zip.file(name).async('string');
+    if (!xml.includes('{')) continue;
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) continue;
+    let changed = false;
+    for (const ts of paraGroups(doc)) {
+      const texts = ts.map(t => t.textContent), full = texts.join('');
+      if (!full.includes('{{')) continue;
+      const idx = []; texts.forEach((s, i) => { for (let k = 0; k < s.length; k++) idx.push([i, k]); });
+      for (const m of [...full.matchAll(TAG_RE)].reverse()) {
+        const tag = m[1].trim(), val = resolveTag(tag, vals);
+        if (!val) { missing.add(tag); continue; }
+        const [si, sk] = idx[m.index], [ei, ek] = idx[m.index + m[0].length - 1];
+        for (let i = si; i <= ei; i++) {
+          const t = ts[i], s = t.textContent;
+          t.textContent = i === si ? s.slice(0, sk) + val + (si === ei ? s.slice(ek + 1) : '') : i === ei ? s.slice(ek + 1) : '';
+          t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+          if (unhighlight) { const rPr = [...t.parentNode.childNodes].find(c => c.localName === 'rPr'); if (rPr) [...rPr.childNodes].filter(c => c.localName === 'highlight').forEach(c => rPr.removeChild(c)); }
+        }
+        changed = true;
+      }
+    }
+    if (changed) { let s = new XMLSerializer().serializeToString(doc); if (!s.startsWith('<?xml')) s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + s; zip.file(name, s); }
+  }
+  const out = new JSZip(), names = Object.keys(zip.files).filter(n => !zip.files[n].dir).sort((a, b) => (b === '[Content_Types].xml') - (a === '[Content_Types].xml'));
+  for (const n of names) out.file(n, await zip.file(n).async('uint8array'), { createFolders: false, binary: true });
+  return { blob: await out.generateAsync({ type: 'blob', mimeType: DOCX_MIME, compression: 'DEFLATE', compressionOptions: { level: 6 } }), missing: [...missing] };
+}
+
+const DOCX_OPTS = { className: 'docx', inWrapper: true, ignoreWidth: false, ignoreHeight: false, ignoreFonts: false, breakPages: true, ignoreLastRenderedPageBreak: false, experimental: true, trimXmlDeclaration: true, useBase64URL: true, renderHeaders: true, renderFooters: true, renderFootnotes: true, renderEndnotes: true };
+let icTimer;
+const icSchedule = (ms = 400) => { clearTimeout(icTimer); icTimer = setTimeout(icUpdate, ms); };
+async function icUpdate() {
+  icHints();
+  if (!ic.tpl || !window.docx) return;
+  const seq = ++ic.seq;
+  try {
+    const { blob, missing } = await fillDocx(ic.tpl.bytes, icValues(), $('#ic_hl').checked);
+    if (seq !== ic.seq) return;
+    const tmp = document.createElement('div');
+    await docx.renderAsync(blob, tmp, null, DOCX_OPTS);
+    if (seq !== ic.seq) return;
+    const view = $('#icDoc'), y = scrollY;
+    view.replaceChildren(...tmp.childNodes);
+    scrollTo(0, y);
+    ic.missing = missing; icZoom(); icChips();
+  } catch (e) { console.error(e); $('#icMsg').textContent = "Aperçu impossible : le modèle n'a pas pu être lu."; }
+}
+let lastW = 0;
+function icZoom(force) {
+  const view = $('#icDoc'), wrap = view.querySelector('.docx-wrapper'), sec = view.querySelector('section.docx');
+  if (!wrap || !sec) return;
+  const w = view.clientWidth; if (!force && w === lastW && wrap.style.zoom) return; lastW = w;
+  wrap.style.zoom = 1;
+  const pw = sec.getBoundingClientRect().width;
+  wrap.style.zoom = Math.min(1, (w - 4) / pw).toFixed(3);
+}
+new ResizeObserver(() => icZoom()).observe($('#icDoc'));
+function icChips() {
+  const miss = new Set(ic.missing);
+  $('#icChips').innerHTML = ic.tpl ? ic.tags.map(t => `<span class="chip${miss.has(t) ? ' miss' : ''}" title="${miss.has(t) ? 'À remplir' : 'Rempli'}">${esc(t)}</span>`).join('') : '';
+  $('#icMsg').textContent = ic.tpl ? (miss.size ? `${miss.size} balise${miss.size > 1 ? 's' : ''} à remplir (en jaune)` : 'Toutes les balises sont remplies.') : '';
+}
+function icHints() {
+  const fr = v('ic_srvFr');
+  $('#ic_srvFrOut').textContent = fr ? '→ ' + deFr(fr) : '';
+  $('#ic_weeks').placeholder = weeks(v('ic_start'), v('ic_end')) || '';
+}
+function icTplUi() {
+  const has = !!ic.tpl;
+  $('#icEmpty').hidden = has; $('#icDoc').hidden = !has; $('#icWord').disabled = !has; $('#icPdf').disabled = !has;
+  $('#icTpl').innerHTML = has ? `<span>Modèle : <b>${esc(ic.tpl.name)}</b> · ${ic.tags.length} balise${ic.tags.length > 1 ? 's' : ''}</span><button type="button" id="icTplChange">Changer de modèle</button>` : '';
+  if (has) $('#icTplChange').onclick = () => $('#icTplFile').click();
+  const used = new Set(ic.tags.map(t => ALIAS[norm(t)]).filter(Boolean));
+  $$('#view-ic .f').forEach(f => f.classList.toggle('unused', has && !f.dataset.k.split(',').some(k => used.has(k))));
+  const seen = new Set(), unknown = ic.tags.filter(t => { const n = norm(t); if (!n || ALIAS[n] || seen.has(n)) return false; seen.add(n); return true; });
+  $('#icExtra').innerHTML = unknown.map(t => { const n = norm(t); return `<label for="icx_${n}">{{${esc(t)}}}</label><input id="icx_${n}" data-n="${n}" autocomplete="off" value="${esc(ic.extra[n] || '')}">`; }).join('');
+  $('#icExtraBox').hidden = !unknown.length;
+  icChips();
+}
+async function icLoadTemplate(name, bytes, remember) {
+  try {
+    const zip = await JSZip.loadAsync(bytes);
+    if (!zip.file('word/document.xml')) throw new Error('docx');
+    ic.tpl = { name, bytes }; ic.tags = await scanTags(zip); ic.missing = [];
+    if (remember) idbSet('tpl', { name, bytes });
+    icTplUi(); icSchedule(0);
+    if (remember) toast(ic.tags.length ? `Modèle chargé : ${ic.tags.length} balises trouvées.` : 'Modèle chargé, mais aucune balise {{…}} trouvée.', !ic.tags.length);
+  } catch (e) { console.error(e); toast("Ce fichier n'est pas un document Word .docx lisible.", true); }
+}
+async function icPdfBlob() {
+  const { blob } = await fillDocx(ic.tpl.bytes, icValues(), $('#ic_hl').checked);
+  const host = document.createElement('div'); host.className = 'off'; document.body.appendChild(host);
+  try {
+    await docx.renderAsync(blob, host, null, DOCX_OPTS);
+    if (document.fonts) await document.fonts.ready;
+    await Promise.all([...host.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    const secs = [...host.querySelectorAll('section.docx')], pdf = await PDFLib.PDFDocument.create();
+    for (const [i, s] of secs.entries()) {
+      $('#icMsg').textContent = `PDF : page ${i + 1} sur ${secs.length}…`;
+      const cv = await html2canvas(s, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
+      const im = await pdf.embedJpg(new Uint8Array(await (await toBlob(cv, 'image/jpeg', 0.92)).arrayBuffer()));
+      const PW = 595.28, PH = 841.89, k = Math.min(PW / im.width, PH / im.height), page = pdf.addPage([PW, PH]);
+      page.drawImage(im, { x: (PW - im.width * k) / 2, y: PH - im.height * k, width: im.width * k, height: im.height * k });
+    }
+    pdf.setTitle('Convention ' + icFileBase());
+    return new Blob([await pdf.save()], { type: 'application/pdf' });
+  } finally { host.remove(); icChips(); }
+}
+const icFileBase = () => cleanName(v('ic_name')) || 'étudiant';
+function icWarn() { if (ic.missing.length) toast(`Attention : ${ic.missing.length} balise${ic.missing.length > 1 ? 's' : ''} encore vide${ic.missing.length > 1 ? 's' : ''} (${ic.missing.slice(0, 4).join(', ')}${ic.missing.length > 4 ? '…' : ''}).`, true); }
+
+function showShared() {
+  const box = $('#icShared'), nm = [shared.first, shared.last].filter(Boolean).join(' ');
+  box.hidden = !nm;
+  if (nm) box.innerHTML = `<span>Infos lues (${esc((shared.sources || []).join(' + '))}) : <b>${esc(nm)}</b></span><button type="button" id="icUseShared">Remplir le formulaire</button>`;
+  if (nm) $('#icUseShared').onclick = () => icPrefill(shared);
+}
+function icPrefill(s) {
+  const set = (id, val) => { if (val) $('#' + id).value = val; };
+  set('ic_name', [s.first, s.last].filter(Boolean).join(' ')); set('ic_sexe', s.gender); set('ic_dob', s.dob);
+  set('ic_addr', s.address); set('ic_phone', s.phone); set('ic_email', s.email); set('ic_univ', s.school);
+  set('ic_start', s.start); set('ic_end', s.end);
+  const i = matchPreset(s.dept);
+  if (i >= 0) { $('#ic_preset').value = String(i); applyPreset(presets()[i]); }
+  else if (s.dept) $('#ic_srvEn').value = s.dept;
+  icSchedule(0);
+  toast('Formulaire pré-rempli. Vérifiez et complétez le doyen·ne de l\'université.');
+}
+function applyPreset(p) { $('#ic_srvEn').value = p.en; $('#ic_srvFr').value = p.fr; $('#ic_chef').value = p.chef; $('#ic_chefSexe').value = p.chefF ? 'F' : 'M'; }
+async function icReadPdfs(files) {
+  if (!pdfjs) return toast('Bibliothèques non chargées.', true);
+  let n = 0;
+  for (const f of files) {
+    try { const got = parseIfmsa(await pdfLines(await openPdf(new Uint8Array(await f.arrayBuffer())))); if (got.type) { mergeShared(got); n++; } else toast(`${f.name} : pas reconnu comme application form ou acceptance card.`, true); }
+    catch (e) { console.error(e); toast(`${f.name} : lecture impossible.`, true); }
+  }
+  if (n) icPrefill(shared);
+}
+
+/* stockage du modèle dans le navigateur */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('ifmsa-outil', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch { return null; } }
+async function idbSet(k, val) { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(val, k); } catch {} }
+
+/* événements IC */
+$('#view-ic .side').addEventListener('input', e => {
+  const id = e.target.id;
+  if (e.target.dataset.n) ic.extra[e.target.dataset.n] = e.target.value.trim();
+  if (['ic_doyen', 'ic_pres', 'ic_dir'].includes(id)) store.set('fixed', { doyen: v('ic_doyen'), pres: v('ic_pres'), dir: v('ic_dir') });
+  if (id === 'ic_preset') return;
+  icSchedule();
+});
+$('#ic_preset').addEventListener('change', e => { const p = presets()[+e.target.value]; if (e.target.value !== '' && p) applyPreset(p); icSchedule(0); });
+$('#ic_hl').addEventListener('change', () => icSchedule(0));
+$('#ic_savePreset').onclick = () => {
+  const p = { fr: v('ic_srvFr'), en: v('ic_srvEn'), chef: v('ic_chef'), chefF: v('ic_chefSexe') === 'F' };
+  if (!p.fr || !p.en || !p.chef) return toast('Remplissez le service en anglais, en français et le ou la chef·fe.', true);
+  const list = store.get('presets', []).filter(x => !(x.fr === p.fr && x.chef === p.chef)); list.push(p); store.set('presets', list);
+  presetOptions(); $('#ic_preset').value = String(presets().findIndex(x => x.custom && x.fr === p.fr && x.chef === p.chef)); toast('Service ajouté à la liste.');
+};
+bindDrop($('#icEmpty'), f => f[0] && f[0].arrayBuffer().then(b => icLoadTemplate(f[0].name, new Uint8Array(b), true)), () => $('#icTplFile').click());
+bindDrop($('#icDoc'), f => f[0] && /\.docx$/i.test(f[0].name) && f[0].arrayBuffer().then(b => icLoadTemplate(f[0].name, new Uint8Array(b), true)));
+$('#icTplFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) icLoadTemplate(f.name, new Uint8Array(await f.arrayBuffer()), true); };
+bindDrop($('#icDrop'), f => icReadPdfs(f), () => $('#icPdfs').click());
+$('#icPdfs').onchange = e => { icReadPdfs([...e.target.files]); e.target.value = ''; };
+$('#icWord').onclick = () => busy($('#icWord'), 'Préparation…', async () => { const { blob, missing } = await fillDocx(ic.tpl.bytes, icValues(), $('#ic_hl').checked); ic.missing = missing; icChips(); icWarn(); await saveFile(`Convention ${icFileBase()}.docx`, blob); });
+$('#icPdf').onclick = () => busy($('#icPdf'), 'Préparation…', async () => { icWarn(); await saveFile(`Convention ${icFileBase()}.pdf`, await icPdfBlob()); });
+$('#icNew').onclick = () => {
+  ['ic_name', 'ic_sexe', 'ic_dob', 'ic_addr', 'ic_phone', 'ic_email', 'ic_univ', 'ic_rep', 'ic_preset', 'ic_srvEn', 'ic_srvFr', 'ic_chef', 'ic_start', 'ic_end', 'ic_weeks'].forEach(id => { $('#' + id).value = ''; });
+  $('#ic_chefSexe').value = 'M'; $('#ic_sign').value = today(); ic.extra = {}; $$('#icExtra input').forEach(i => { i.value = ''; });
+  icSchedule(0); toast('Formulaire vidé (modèle et signataires gardés).');
+};
+
+/* ---------- navigation et démarrage ---------- */
+function route() {
+  const h = location.hash === '#ic' ? 'ic' : 'ca';
+  $('#view-ca').hidden = h !== 'ca'; $('#view-ic').hidden = h !== 'ic';
+  $$('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (h === 'ic') requestAnimationFrame(() => icZoom(true));
+}
+addEventListener('hashchange', route);
+const fx = { ...FIXED, ...store.get('fixed', {}) };
+for (const [k, val] of Object.entries(fx)) { const el = $('#ic_' + k); if (el && !el.value) el.value = val; }
+if (!$('#ic_sign').value) $('#ic_sign').value = today();
+$('#icHelp').innerHTML = HELP.map(([k, d, a]) => `<dt>{{${esc(k)}}}</dt><dd>${esc(d)}${a ? ` · aussi : ${esc(a)}` : ''}</dd>`).join('');
+presetOptions(); route(); caRender(); icTplUi(); icHints();
+if (!(window.JSZip && pdfjs && window.PDFLib && window.docx && window.html2canvas)) toast('Certaines bibliothèques ne se sont pas chargées : vérifiez la connexion internet puis rechargez la page.', true);
+idbGet('tpl').then(t => { if (t && t.bytes && !ic.tpl) icLoadTemplate(t.name, new Uint8Array(t.bytes), false); });
+window.__ifmsa = { ca, ic, shared, caDocx, caPdfBlob, icPdfBlob, fillDocx, icValues, parseIfmsa, pdfLines, openPdf };
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
