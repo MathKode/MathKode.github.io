@@ -203,6 +203,7 @@ dialog::backdrop{background:#000b}
       <button class="primary" id="icWord" disabled>Télécharger Word</button>
       <button id="icPdf" disabled>Télécharger PDF</button>
       <button id="icNew" class="ghost">Nouvel étudiant</button>
+      <button id="icTplDl" class="ghost" title="Le modèle Word à balises, à déposer ici ensuite">Télécharger le modèle vierge</button>
       <span id="icMsg" class="hint" role="status"></span>
     </div>
     <p class="hint pdfnote">Le PDF est créé depuis l'aperçu : quelques espacements peuvent différer. Pour un PDF identique à Word, ouvrez le .docx puis « Enregistrer sous » PDF. Les signatures doivent être des images dans le modèle.</p>
@@ -952,6 +953,17 @@ bindDrop($('#icDrop'), f => icReadPdfs(f), () => $('#icPdfs').click());
 $('#icPdfs').onchange = e => { icReadPdfs([...e.target.files]); e.target.value = ''; };
 $('#icWord').onclick = () => busy($('#icWord'), 'Préparation…', async () => { const { blob, missing } = await fillDocx(ic.tpl.bytes, icValues(), $('#ic_hl').checked); ic.missing = missing; icChips(); icWarn(); await saveFile(`Convention ${icFileBase()}.docx`, blob); });
 $('#icPdf').onclick = () => busy($('#icPdf'), 'Préparation…', async () => { icWarn(); await saveFile(`Convention ${icFileBase()}.pdf`, await icPdfBlob()); });
+/* modèle vierge : fichier du même dossier en local, copie jointe à la page sur claude.ai */
+const TPL_FILE = 'Modèle Convention IC (balises)_v1.docx', TPL_ASSET = '/_blob/fa9c30ce87c3eef932b5ab630a542549';
+$('#icTplDl').onclick = () => busy($('#icTplDl'), 'Préparation…', async () => {
+  let blob = null;
+  for (const url of window.claude ? [TPL_ASSET, encodeURI(TPL_FILE)] : [encodeURI(TPL_FILE)]) {
+    try { const r = await fetch(url); if (r.ok && !/html/.test(r.headers.get('content-type') || '')) { blob = await r.blob(); break; } } catch {}
+  }
+  if (blob) return saveFile(TPL_FILE, blob);
+  if (window.claude) return toast('Modèle introuvable sur cette page.', true);
+  const a = document.createElement('a'); a.href = encodeURI(TPL_FILE); a.download = TPL_FILE; document.body.appendChild(a); a.click(); a.remove();
+});
 $('#icNew').onclick = () => {
   ['ic_name', 'ic_sexe', 'ic_dob', 'ic_addr', 'ic_phone', 'ic_email', 'ic_univ', 'ic_rep', 'ic_preset', 'ic_srvEn', 'ic_srvFr', 'ic_chef', 'ic_start', 'ic_end', 'ic_weeks'].forEach(id => { $('#' + id).value = ''; });
   $('#ic_chefSexe').value = 'M'; $('#ic_sign').value = today(); ic.extra = {}; $$('#icExtra input').forEach(i => { i.value = ''; });
