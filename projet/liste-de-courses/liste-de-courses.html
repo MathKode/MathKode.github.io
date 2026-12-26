@@ -292,7 +292,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
     <div class="bandeau-actions">
       <div class="pers" role="group" aria-label="Nombre de personnes">
         <button class="rond" id="pers-moins" aria-label="Une personne de moins">−</button>
-        <b id="pers-nb">4<i>pers.</i></b>
+        <b id="pers-nb">2<i>pers.</i></b>
         <button class="rond" id="pers-plus" aria-label="Une personne de plus">+</button>
       </div>
     </div>
@@ -407,6 +407,7 @@ const PRODUITS = {
   "Aneth":                { rayon:"Fruits & légumes", unite:"botte", lot:1, contenant:"botte" },
   "Thym":                 { rayon:"Fruits & légumes", unite:"botte", lot:1, contenant:"botte" },
   "Gingembre frais":      { rayon:"Fruits & légumes", unite:"g", lot:null },
+  "Pommes de terre vapeur (sachet)": { rayon:"Fruits & légumes", unite:"g", lot:null },
   "Piment":               { rayon:"Fruits & légumes", unite:"pièce", lot:null },
 
   /* Boucherie */
@@ -493,6 +494,7 @@ const PRODUITS = {
   "Tofu fumé":             { rayon:"Crèmerie", unite:"g", lot:200, contenant:"bloc" },
   "Tofu nature":           { rayon:"Crèmerie", unite:"g", lot:200, contenant:"bloc" },
   "Rösti (galettes)":      { rayon:"Crèmerie", unite:"pièce", lot:4, contenant:"paquet" },
+  "Spaetzle frais":        { rayon:"Crèmerie", unite:"g", lot:400, contenant:"sachet" },
 
   /* Boulangerie */
   "Pain de mie Harrys":     { rayon:"Boulangerie", unite:"tranche", lot:20, contenant:"paquet" },
@@ -505,6 +507,9 @@ const PRODUITS = {
   "Brioche tranchée":       { rayon:"Boulangerie", unite:"tranche", lot:16, contenant:"paquet" },
   "Croissant":              { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"paquet" },
   "Blinis":                 { rayon:"Boulangerie", unite:"pièce", lot:12, contenant:"paquet" },
+  "Vol-au-vent (croûtes)":  { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"boîte" },
+  "Bagels":                 { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"paquet" },
+  "Pain kebab":             { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"paquet" },
   "Croûtons":               { rayon:"Boulangerie", unite:"g", lot:140, contenant:"sachet" },
   "Tortillas (wraps)":      { rayon:"Boulangerie", unite:"pièce", lot:8, contenant:"paquet" },
   "Pain pita":              { rayon:"Boulangerie", unite:"pièce", lot:6, contenant:"paquet" },
@@ -546,6 +551,8 @@ const PRODUITS = {
   "Huile d'olive":              { rayon:"Épicerie salée", unite:"ml", lot:750, contenant:"bouteille", alOeil:true, stock:true },
   "Huile neutre":               { rayon:"Épicerie salée", unite:"ml", lot:1000, contenant:"bouteille", alOeil:true, stock:true },
   "Vinaigre balsamique":        { rayon:"Épicerie salée", unite:"ml", lot:500, contenant:"bouteille", alOeil:true, stock:true },
+  "Vinaigre de vin":            { rayon:"Épicerie salée", unite:"ml", lot:500, contenant:"bouteille", alOeil:true, stock:true },
+  "Sauce pitta kebab":          { rayon:"Épicerie salée", unite:"ml", lot:500, contenant:"tube", alOeil:true, stock:true },
   "Maïs en boîte":              { rayon:"Épicerie salée", unite:"g", lot:285, contenant:"boîte" },
   "Haricots verts":             { rayon:"Épicerie salée", unite:"g", lot:440, contenant:"boîte" },
   "Petits pois":                { rayon:"Épicerie salée", unite:"g", lot:400, contenant:"boîte" },
@@ -592,6 +599,12 @@ const PRODUITS = {
   "Chips":                      { rayon:"Épicerie salée", unite:"g", lot:150, contenant:"paquet" },
   "Biscuits apéritifs":         { rayon:"Épicerie salée", unite:"g", lot:100, contenant:"paquet" },
   "Farine":                     { rayon:"Épicerie salée", unite:"g", lot:1000, contenant:"paquet", stock:true },
+  "Farine de sarrasin":         { rayon:"Épicerie salée", unite:"g", lot:500, contenant:"paquet" },
+  "Kit fajitas":                { rayon:"Épicerie salée", unite:"pièce", lot:1, contenant:"boîte" },
+  "Kit burritos":               { rayon:"Épicerie salée", unite:"pièce", lot:1, contenant:"boîte" },
+  "Kit enchiladas":             { rayon:"Épicerie salée", unite:"pièce", lot:1, contenant:"boîte" },
+  "Chili con carne en boîte":   { rayon:"Épicerie salée", unite:"g", lot:820, contenant:"boîte" },
+  "Tortilla chips":             { rayon:"Épicerie salée", unite:"g", lot:200, contenant:"sachet" },
   "Maïzena":                    { rayon:"Épicerie salée", unite:"g", lot:400, contenant:"boîte", stock:true },
   "Levure boulangère":          { rayon:"Épicerie salée", unite:"sachet", lot:3, contenant:"boîte", stock:true },
   "Levure chimique":            { rayon:"Épicerie salée", unite:"sachet", lot:5, contenant:"boîte", stock:true },
@@ -636,6 +649,7 @@ const PRODUITS = {
   "Fruits rouges surgelés": { rayon:"Surgelés", unite:"g", lot:450, contenant:"sachet" },
   "Glace":                  { rayon:"Surgelés", unite:"L", lot:1, contenant:"bac" },
   "Pizza surgelée":         { rayon:"Surgelés", unite:"pièce", lot:1, contenant:"pizza" },
+  "Lamelles de kebab":      { rayon:"Surgelés", unite:"g", lot:400, contenant:"sachet" },
 
   /* Traiteur */
   "Taboulé":              { rayon:"Traiteur", unite:"g", lot:500, contenant:"barquette" },
@@ -805,6 +819,27 @@ famille("PÂTES, RIZ & GRATINS", [
       ["Jambon blanc",          1],
     ]},
 
+  { id:"pates-saumon", nom:"Pâtes fraîches au saumon fumé", cat:"Plats", emo:"🍝",
+    note:"15 min · crème citronnée, aneth", express:true, sugg:["Accompagnements"],
+    ing:[
+      ["Tagliatelles fraîches",    125],
+      ["Saumon ou truite fumé(e)", 50],
+      ["Crème fraîche liquide",    60],
+      ["Citron",                   0.25],
+      ["Aneth",                    0.1],
+      ["Poivre",                   1],
+    ]},
+
+  { id:"spaetzle", nom:"Spaetzle poêlés lardons-crème", cat:"Plats", emo:"🍝",
+    note:"Spaetzle frais à la poêle · 15 min", express:true, sugg:["Accompagnements"],
+    ing:[
+      ["Spaetzle frais",        200],
+      ["Lardons fumés",         60],
+      ["Oignon",                0.5],
+      ["Crème fraîche liquide", 50],
+      ["Emmental râpé",         25],
+    ]},
+
   { id:"ravioles", nom:"Pâtes \"ravioles\"", cat:"Plats", emo:"🍝",
     note:"Ravioles du Dauphiné", express:true, sugg:["Accompagnements"],
     ing:[
@@ -933,6 +968,16 @@ famille("PIZZAS, TARTES & QUICHES", [
       ["Emmental râpé",         40],
     ]},
 
+  { id:"feuillete-jambon", nom:"Feuilleté jambon-fromage", cat:"Plats", emo:"🥐",
+    note:"Pâte feuilletée roulée · 5 min de prépa, 25 min au four", sugg:["Accompagnements"],
+    ing:[
+      ["Pâte feuilletée",       0.5],
+      ["Jambon blanc",          2],
+      ["Emmental râpé",         40],
+      ["Crème fraîche épaisse", 30],
+      ["Œufs",                  0.25],
+    ]},
+
   { id:"quiche", nom:"Quiche lorraine", cat:"Plats", emo:"🥧",
     note:"", sugg:["Accompagnements"],
     ing:[
@@ -1032,6 +1077,28 @@ famille("PAIN, BURGERS & SANDWICHS", [
       ["Salade verte", 0.15],
     ]},
 
+  { id:"kebab", nom:"Kebab maison", cat:"Plats", emo:"🥙",
+    note:"Lamelles surgelées à la poêle, pain kebab, sauce pitta · 20 min", express:true, sugg:["Accompagnements"],
+    ing:[
+      ["Pain kebab",        1],
+      ["Lamelles de kebab", 125],
+      ["Salade verte",      0.15],
+      ["Tomate",            0.5],
+      ["Oignon rouge",      0.25],
+      ["Sauce pitta kebab", 30],
+      ["Frites",            150],
+    ]},
+
+  { id:"bagels-saumon", nom:"Bagels saumon fumé & fromage frais", cat:"Plats", emo:"🥯",
+    note:"Sans cuisson · 10 min", express:true, sugg:["Accompagnements"],
+    ing:[
+      ["Bagels",                   1.5],
+      ["Saumon ou truite fumé(e)", 50],
+      ["Fromage frais nature",     40],
+      ["Roquette",                 20],
+      ["Citron",                   0.1],
+    ]},
+
   { id:"hotdog", nom:"Hot-dog", cat:"Plats", emo:"🌭",
     note:"2 par personne", express:true, sugg:["Accompagnements"],
     ing:[
@@ -1054,6 +1121,49 @@ famille("PAIN, BURGERS & SANDWICHS", [
       ["Mayonnaise",          20],
       ["Cheddar en tranches", 1],
       ["Fromage frais nature", 30],
+    ]},
+
+  { id:"fajitas-kit", nom:"Fajitas (boîte en kit)", cat:"Plats", emo:"🌯",
+    note:"Un kit = 8 tortillas + épices + sauce, pour 4", express:true, sugg:["Accompagnements"],
+    ing:[
+      ["Kit fajitas",           0.25],
+      ["Filet de poulet",       125],
+      ["Poivron",               0.5],
+      ["Oignon rouge",          0.25],
+      ["Salade verte",          0.15],
+      ["Crème fraîche épaisse", 25],
+    ]},
+
+  { id:"burritos-kit", nom:"Burritos (boîte en kit)", cat:"Plats", emo:"🌯",
+    note:"Un kit = 8 tortillas + épices + salsa, pour 4 · 20 min", express:true, sugg:["Accompagnements"],
+    ing:[
+      ["Kit burritos",          0.25],
+      ["Viande hachée de bœuf", 125],
+      ["Haricots rouges",       60],
+      ["Tomate",                0.5],
+      ["Salade verte",          0.15],
+      ["Emmental râpé",         35],
+    ]},
+
+  { id:"enchiladas-kit", nom:"Enchiladas au four (boîte en kit)", cat:"Plats", emo:"🌯",
+    note:"Un kit = 8 tortillas + 2 sauces + épices, pour 4 · 10 min + 20 min de four", sugg:["Accompagnements"],
+    ing:[
+      ["Kit enchiladas",  0.25],
+      ["Filet de poulet", 125],
+      ["Poivron",         0.25],
+      ["Oignon",          0.25],
+      ["Emmental râpé",   35],
+    ]},
+
+  { id:"galettes-sarrasin", nom:"Galettes de sarrasin complètes", cat:"Plats", emo:"🥞",
+    note:"2 galettes par personne · pâte : farine + eau + sel, 1 h de repos", sugg:["Accompagnements"],
+    ing:[
+      ["Farine de sarrasin", 60],
+      ["Œufs",               2],
+      ["Jambon blanc",       2],
+      ["Gruyère râpé",       30],
+      ["Beurre",             5],
+      ["Sel",                1],
     ]},
 
   { id:"quesadilla", nom:"Quesadillas", cat:"Plats", emo:"🫓",
@@ -1164,6 +1274,21 @@ famille("VIANDES & PLATS MIJOTÉS", [
       ["Vin blanc",             40],
       ["Beurre",                10],
       ["Persil",                0.1],
+    ]},
+
+  { id:"bouchees-reine", nom:"Bouchées à la reine maison", cat:"Plats", emo:"🥧",
+    note:"2 croûtes par pers. · poulet poché dans le bouillon, roux + crème + jaune d'œuf · 30 min", sugg:["Accompagnements"],
+    ing:[
+      ["Vol-au-vent (croûtes)",  2],
+      ["Filet de poulet",        100],
+      ["Champignons de Paris",   60],
+      ["Bouillon cube volaille", 0.25],
+      ["Beurre",                 12],
+      ["Farine",                 8],
+      ["Crème fraîche épaisse",  25],
+      ["Œufs",                   0.25],
+      ["Citron",                 0.1],
+      ["Riz long grain",         60],
     ]},
 
   { id:"poulet-roti", nom:"Poulet rôti & pommes de terre", cat:"Plats", emo:"🍗",
@@ -1357,6 +1482,7 @@ famille("MONTAGNE & CONVIVIAL", [
       ["Mont d'Or",      120],
       ["Pomme de terre", 250],
       ["Jambon cru",     2],
+      ["Saucisse de Morteau", 0.25],
       ["Vin blanc",      15],
       ["Ail",            0.5],
     ]},
@@ -1431,6 +1557,15 @@ famille("ŒUFS & SANS VIANDE", [
       ["Cheddar en tranches", 1],
     ]},
 
+  { id:"galettes-pdt-oeuf", nom:"Galettes de pommes de terre, œuf au plat & salade", cat:"Plats", emo:"🍳",
+    note:"Galettes toutes prêtes à la poêle · 15 min", express:true, sugg:["Desserts"],
+    ing:[
+      ["Rösti (galettes)", 2],
+      ["Œufs",             1],
+      ["Salade verte",     0.25],
+      ["Vinaigrette",      15],
+    ]},
+
   { id:"oeufs-bacon", nom:"Œufs au plat & bacon", cat:"Plats", emo:"🥓",
     note:"", express:true, sugg:["Accompagnements"],
     ing:[
@@ -1451,6 +1586,16 @@ famille("ŒUFS & SANS VIANDE", [
       ["Maïs en boîte",         50],
       ["Riz long grain",        70],
       ["Épices chili",          5],
+    ]},
+
+  { id:"chili-boite", nom:"Chili con carne (boîte)", cat:"Plats", emo:"🥫",
+    note:"Boîte réchauffée, riz et tortilla chips · 10 min", express:true, sugg:["Desserts"],
+    ing:[
+      ["Chili con carne en boîte", 350],
+      ["Riz long grain",           60],
+      ["Tortilla chips",           30],
+      ["Crème fraîche épaisse",    20],
+      ["Emmental râpé",            20],
     ]},
 
   { id:"chili-sin", nom:"Chili sin carne", cat:"Plats", emo:"🫘",
@@ -1666,6 +1811,20 @@ famille("SALADES REPAS", [
       ["Sauce César", 40],
     ]},
 
+  { id:"salade-vosgienne", nom:"Salade vosgienne", cat:"Plats", emo:"🥗",
+    note:"Salade tiède : pommes de terre rissolées, lardons, croûtons, œuf, sauce crème-vinaigre · 30 min", sugg:["Desserts"],
+    ing:[
+      ["Salade verte",          0.25],
+      ["Pomme de terre",        200],
+      ["Lardons fumés",         50],
+      ["Œufs",                  1],
+      ["Croûtons",              15],
+      ["Crème fraîche épaisse", 50],
+      ["Vinaigre de vin",       15],
+      ["Beurre",                10],
+      ["Gruyère râpé",          15],
+    ]},
+
   { id:"salade-pates", nom:"Salade de pâtes", cat:"Plats", emo:"🥗",
     note:"Se prépare la veille", express:true, sugg:["Desserts"],
     ing:[
@@ -1764,6 +1923,15 @@ famille("ACCOMPAGNEMENTS", [
       ["Pomme de terre",     250],
       ["Huile d'olive",      10],
       ["Herbes de Provence", 2],
+    ]},
+
+  { id:"pommes-sautees-express", nom:"Pommes sautées express", cat:"Accompagnements", emo:"🥔",
+    note:"Sachet de pommes de terre déjà cuites vapeur · 10 min à la poêle", express:true, feculent:true,
+    ing:[
+      ["Pommes de terre vapeur (sachet)", 200],
+      ["Beurre",                          10],
+      ["Ail",                             0.5],
+      ["Persil",                          0.1],
     ]},
 
   { id:"riz", nom:"Riz", cat:"Accompagnements", emo:"🍚",
@@ -2358,6 +2526,27 @@ famille("DESSERTS", [
       ["Miel",                8],
     ]},
 
+  { id:"des-pain-perdu", nom:"Pain perdu", cat:"Desserts", emo:"🍞",
+    note:"15 min · sauve la baguette rassise (ou la brioche)", express:true,
+    ing:[
+      ["Baguette", 0.25],
+      ["Œufs",     1],
+      ["Lait",     100],
+      ["Sucre",    15],
+      ["Beurre",   10],
+      ["Cannelle", 1],
+    ]},
+
+  { id:"des-mug-cake", nom:"Mug cake au chocolat", cat:"Desserts", emo:"☕",
+    note:"Un mug par personne · 1 min au micro-ondes", express:true,
+    ing:[
+      ["Chocolat noir pâtissier", 40],
+      ["Beurre",                  30],
+      ["Œufs",                    1],
+      ["Sucre",                   30],
+      ["Farine",                  20],
+    ]},
+
   { id:"des-glace", nom:"Glace", cat:"Desserts", emo:"🍨",
     express:true,
     ing:[
@@ -2515,14 +2704,15 @@ famille("DESSERTS", [
     ]},
 
   { id:"des-crepes", nom:"Crêpes", cat:"Desserts", emo:"🥞",
-    note:"Une pâte ≈ 15 crêpes", fixe:true, unite:"pâte",
+    note:"Une pâte ≈ 25 crêpes · beurre fondu, un trait de rhum", fixe:true, unite:"pâte",
     ing:[
-      ["Farine",        250],
-      ["Œufs",          3],
-      ["Lait",          500],
-      ["Beurre",        30],
-      ["Sucre",         30],
-      ["Sucre vanillé", 1],
+      ["Farine", 375],
+      ["Sucre",  75],
+      ["Œufs",   6],
+      ["Lait",   1000],
+      ["Beurre", 90],
+      ["Sel",    3],
+      ["Rhum",   20],
     ]},
 
   { id:"des-gaufres", nom:"Gaufres", cat:"Desserts", emo:"🧇",
