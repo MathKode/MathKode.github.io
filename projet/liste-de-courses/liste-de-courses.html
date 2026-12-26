@@ -485,6 +485,9 @@ const PRODUITS = {
   "Yaourt à la grecque":   { rayon:"Crèmerie", unite:"pot", lot:4, contenant:"pack" },
   "Yaourt aux fruits":     { rayon:"Crèmerie", unite:"pot", lot:12, contenant:"pack" },
   "Crème dessert":         { rayon:"Crèmerie", unite:"pot", lot:4, contenant:"pack" },
+  "Liégeois":              { rayon:"Crèmerie", unite:"pot", lot:4, contenant:"pack" },
+  "Mousse au chocolat (pot)": { rayon:"Crèmerie", unite:"pot", lot:4, contenant:"pack" },
+  "Crème brûlée (pot)":    { rayon:"Crèmerie", unite:"pot", lot:4, contenant:"pack" },
   "Pâte feuilletée":       { rayon:"Crèmerie", unite:"rouleau", lot:1, contenant:"rouleau" },
   "Pâte brisée":           { rayon:"Crèmerie", unite:"rouleau", lot:1, contenant:"rouleau" },
   "Pâte sablée":           { rayon:"Crèmerie", unite:"rouleau", lot:1, contenant:"rouleau" },
@@ -517,6 +520,11 @@ const PRODUITS = {
   "Brioche tranchée":       { rayon:"Boulangerie", unite:"tranche", lot:16, contenant:"paquet" },
   "Croissant":              { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"paquet" },
   "Biscottes / pain grillé": { rayon:"Boulangerie", unite:"pièce", lot:36, contenant:"paquet" },
+  "Brownie tout prêt":      { rayon:"Boulangerie", unite:"g", lot:285, contenant:"paquet" },
+  "Gaufres de Liège":       { rayon:"Boulangerie", unite:"pièce", lot:7, contenant:"paquet" },
+  "Crêpes fourrées chocolat": { rayon:"Boulangerie", unite:"pièce", lot:8, contenant:"paquet" },
+  "Beignets":               { rayon:"Boulangerie", unite:"pièce", lot:6, contenant:"paquet" },
+  "Donuts":                 { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"paquet" },
   "Blinis":                 { rayon:"Boulangerie", unite:"pièce", lot:12, contenant:"paquet" },
   "Vol-au-vent (croûtes)":  { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"boîte" },
   "Bagels":                 { rayon:"Boulangerie", unite:"pièce", lot:4, contenant:"paquet" },
@@ -669,6 +677,11 @@ const PRODUITS = {
   "Poêlée de légumes":      { rayon:"Surgelés", unite:"g", lot:750, contenant:"sachet" },
   "Fruits rouges surgelés": { rayon:"Surgelés", unite:"g", lot:450, contenant:"sachet" },
   "Glace":                  { rayon:"Surgelés", unite:"L", lot:1, contenant:"bac" },
+  "Cônes glacés":           { rayon:"Surgelés", unite:"pièce", lot:6, contenant:"boîte" },
+  "Bâtonnets glacés":       { rayon:"Surgelés", unite:"pièce", lot:4, contenant:"boîte" },
+  "Glace Ben & Jerry's":    { rayon:"Surgelés", unite:"pot", lot:1, contenant:"pot" },
+  "Mochis glacés":          { rayon:"Surgelés", unite:"pièce", lot:6, contenant:"boîte" },
+  "Gyozas":                 { rayon:"Surgelés", unite:"g", lot:212, contenant:"sachet" },
   "Pizza surgelée":         { rayon:"Surgelés", unite:"pièce", lot:1, contenant:"pizza" },
   "Lamelles de kebab":      { rayon:"Surgelés", unite:"g", lot:400, contenant:"sachet" },
 
@@ -1976,6 +1989,48 @@ famille("CUISINE DU MONDE", [
       ["Graines de sésame",      3],
     ]},
 
+  { id:"ramen-gyozas", nom:"Ramen aux gyozas", cat:"Plats", emo:"🥟",
+    note:"Les gyozas remplacent le poulet : 4-5 min directement dans le bouillon, ou dorés à la poêle puis posés dessus · 20 min", express:true, sugg:["Desserts"],
+    ing:[
+      ["Nouilles ramen",         100],
+      ["Gyozas",                 110],
+      ["Bouillon cube volaille", 1],
+      ["Œufs",                   1],
+      ["Champignons de Paris",   60],
+      ["Épinards frais",         40],
+      ["Ciboule",                0.25],
+      ["Gingembre frais",        8],
+      ["Ail",                    1],
+      ["Sauce soja",             20],
+      ["Huile neutre",           5],
+      ["Graines de sésame",      3],
+    ]},
+
+  { id:"gyoza-bowl", nom:"Gyoza bowl (riz & légumes sautés)", cat:"Plats", emo:"🥟",
+    note:"Gyozas grillés-vapeur à la poêle (2 min à sec, un fond d'eau, couvercle 5 min) · riz, poêlée de légumes, soja sucrée · 15 min", express:true, sugg:["Desserts"],
+    ing:[
+      ["Gyozas",            150],
+      ["Riz basmati",       70],
+      ["Poêlée de légumes", 150],
+      ["Sauce soja sucrée", 15],
+      ["Ciboule",           0.15],
+      ["Graines de sésame", 3],
+      ["Huile neutre",      5],
+    ]},
+
+  { id:"nouilles-gyozas", nom:"Nouilles sautées aux gyozas", cat:"Plats", emo:"🥟",
+    note:"Gyozas dorés puis sautés avec les nouilles et les légumes · 15 min", express:true, sugg:["Desserts"],
+    ing:[
+      ["Nouilles chinoises", 90],
+      ["Gyozas",             120],
+      ["Carotte",            0.5],
+      ["Poivron",            0.3],
+      ["Sauce soja",         15],
+      ["Sauce soja sucrée",  10],
+      ["Ciboule",            0.15],
+      ["Huile neutre",       5],
+    ]},
+
   { id:"wok-legumes", nom:"Wok de légumes & nouilles", cat:"Plats", emo:"🥢",
     note:"Végétarien", express:true, sugg:["Accompagnements"],
     ing:[
@@ -2999,6 +3054,48 @@ famille("DESSERTS", [
       ["Farine",                  20],
     ]},
 
+  { id:"des-liegeois", nom:"Liégeois", cat:"Desserts", emo:"🍨",
+    note:"Tout prêt · chocolat ou vanille-caramel", express:true,
+    ing:[
+      ["Liégeois", 1],
+    ]},
+
+  { id:"des-mousse-pot", nom:"Mousse au chocolat (pot)", cat:"Desserts", emo:"🍫",
+    note:"Toute prête", express:true,
+    ing:[
+      ["Mousse au chocolat (pot)", 1],
+    ]},
+
+  { id:"des-creme-brulee", nom:"Crème brûlée", cat:"Desserts", emo:"🍮",
+    note:"Toute prête", express:true,
+    ing:[
+      ["Crème brûlée (pot)", 1],
+    ]},
+
+  { id:"des-cones", nom:"Cônes glacés", cat:"Desserts", emo:"🍦",
+    note:"Surgelés · chocolat, vanille-caramel, café…", express:true,
+    ing:[
+      ["Cônes glacés", 1],
+    ]},
+
+  { id:"des-batonnets", nom:"Bâtonnets glacés", cat:"Desserts", emo:"🍡",
+    note:"Surgelés · coco, caramel beurre salé, café…", express:true,
+    ing:[
+      ["Bâtonnets glacés", 1],
+    ]},
+
+  { id:"des-ben-jerrys", nom:"Ben & Jerry's", cat:"Desserts", emo:"🍨",
+    note:"Un pot de 465 ml pour deux", express:true,
+    ing:[
+      ["Glace Ben & Jerry's", 0.5],
+    ]},
+
+  { id:"des-mochis", nom:"Mochis glacés", cat:"Desserts", emo:"🍡",
+    note:"Surgelés · 2 par personne", express:true,
+    ing:[
+      ["Mochis glacés", 2],
+    ]},
+
   { id:"des-glace", nom:"Glace", cat:"Desserts", emo:"🍨",
     express:true,
     ing:[
@@ -3062,6 +3159,16 @@ famille("DESSERTS", [
       ["Oeufs",    2],
     ]},
 
+
+  { id:"des-galette-rois", nom:"Galette des rois", cat:"Desserts", emo:"👑",
+    note:"6 à 8 parts · 2 pâtes feuilletées + frangipane · 15 min de prépa, 30 min à 180 °C · n'oublie pas la fève", fixe:true, unite:"galette",
+    ing:[
+      ["Pâte feuilletée",  2],
+      ["Poudre d'amandes", 125],
+      ["Sucre",            100],
+      ["Beurre",           75],
+      ["Œufs",             3],
+    ]},
 
   { id:"des-marbre", nom:"Gâteau marbré", cat:"Desserts", emo:"🍰",
     note:"1 moule ≈ 8 parts", fixe:true, unite:"gâteau",
@@ -3181,6 +3288,36 @@ famille("DESSERTS", [
 ]),
 
 famille("PETITS GÂTEAUX", [
+  { id:"pg-brownie-pret", nom:"Brownie tout prêt", cat:"Petits gâteaux", emo:"🍫",
+    note:"Tout prêt · une part par personne", express:true,
+    ing:[
+      ["Brownie tout prêt", 50],
+    ]},
+
+  { id:"pg-gaufres-liege", nom:"Gaufres de Liège", cat:"Petits gâteaux", emo:"🧇",
+    note:"Toutes prêtes · nature ou nappées chocolat", express:true,
+    ing:[
+      ["Gaufres de Liège", 1],
+    ]},
+
+  { id:"pg-crepes-fourrees", nom:"Crêpes fourrées au chocolat", cat:"Petits gâteaux", emo:"🥞",
+    note:"Toutes prêtes", express:true,
+    ing:[
+      ["Crêpes fourrées chocolat", 1],
+    ]},
+
+  { id:"pg-beignets", nom:"Beignets", cat:"Petits gâteaux", emo:"🍩",
+    note:"Tout prêts · pomme ou chocolat-noisette", express:true,
+    ing:[
+      ["Beignets", 1],
+    ]},
+
+  { id:"pg-donuts", nom:"Donuts", cat:"Petits gâteaux", emo:"🍩",
+    note:"Tout prêts", express:true,
+    ing:[
+      ["Donuts", 1],
+    ]},
+
   { id:"pg-cookies", nom:"Cookies aux pépites", cat:"Petits gâteaux", emo:"🍪",
     note:"≈ 15 cookies, 10 min de four", fixe:true, unite:"fournée",
     ing:[
